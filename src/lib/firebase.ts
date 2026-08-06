@@ -1,7 +1,8 @@
 import { initializeApp } from 'firebase/app';
+import { getAuth } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
 
-// TODO: completar con las credenciales del proyecto Firebase (Configuración del proyecto > Tus apps > SDK config).
+// Credenciales del proyecto Firebase (Configuración del proyecto > Tus apps > SDK config).
 // Se leen de variables de entorno VITE_FIREBASE_* — ver .env.example.
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -14,3 +15,4 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app);
+export const auth = getAuth(app);

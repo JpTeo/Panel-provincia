@@ -95,12 +95,13 @@ export function TicketStatusModal({ ticket, onClose, onSave }: Props) {
           <input
             type="number"
             step="0.25"
+            min="0"
             className={fieldInput}
-            placeholder="-1.5"
+            placeholder="1.5"
             value={horas}
             onChange={(e) => setHoras(e.target.value)}
           />
-          <p className={fieldHint}>Cargá las horas insumidas en negativo (ej: -1.5). Dejalo vacío si aún no se resolvió.</p>
+          <p className={fieldHint}>Cargá las horas insumidas (ej: 1.5). Dejalo vacío si aún no se resolvió.</p>
         </div>
       </div>
       {err && <p className={errText}>{err}</p>}

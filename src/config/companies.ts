@@ -23,10 +23,9 @@ export const COMPANIES: CompanyConfig[] = [
     key: "Fondos",
     label: "Provincia Fondos",
     slug: "fondos",
-    apiUrl: "https://provincia-prod-api.teocoop.site",
+    apiUrl: import.meta.env.VITE_API_URL_FONDOS ?? "",
     loginPath: "/api/login/fondos",
-    apiToken:
-      "0fdba91b60d67e2f19f3bec0b5bf89d1fbd50d60b67581c7118a468beaf98c64c4a0badb469cd6a0cd9e73800c35f6a2707637b9c5733b66a2a3a0ac4f5bff48b4744bf18a1e5aa4dca26ece35ce50fefbc449344188429e049726a5a12c202e5d02dacc2090614dff657dc2dd8b4be8f490310f4a226b3c4fd3469ffdaed8a2",
+    apiToken: import.meta.env.VITE_API_TOKEN_FONDOS ?? "",
     backofficeUrl: import.meta.env.VITE_BACKOFFICE_URL_FONDOS ?? "",
   },
   {

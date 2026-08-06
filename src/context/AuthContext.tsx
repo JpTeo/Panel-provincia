@@ -1,20 +1,21 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { onAuthStateChanged, signInWithCustomToken, signOut } from 'firebase/auth';
 import type { CompanyKey, Session } from '../types';
+import { auth } from '../lib/firebase';
 import {
   loginAdmin as loginAdminRequest,
+  mintClientToken,
   requestCompanyCode as requestCompanyCodeRequest,
   verifyCompanyCode as verifyCompanyCodeRequest,
   verifyCompanyToken as verifyCompanyTokenRequest,
 } from '../lib/auth';
-
-const STORAGE_KEY = 'provincia_session';
 
 interface AuthContextValue {
   session: Session | null;
   loading: boolean;
   requestCompanyCode: (company: CompanyKey, email: string, password: string) => Promise<void>;
   verifyCompanyCode: (company: CompanyKey, email: string, code: string) => Promise<void>;
-  loginAdmin: (credentials: { identifier: string; password: string }) => Promise<void>;
+  loginAdmin: (credentials: { email: string; password: string }) => Promise<void>;
   loginWithToken: (company: CompanyKey, jwt: string) => Promise<void>;
   logout: () => void;
 }
@@ -25,47 +26,57 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
 
+  // Fuente de verdad = sesión real de Firebase Auth. El rol y la empresa salen de los
+  // custom claims del token (asignados por api/mint-client-token.ts para clientes, y por
+  // scripts/set-admin-claim.mjs para el admin) — no hay estado propio que sincronizar.
   useEffect(() => {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      try {
-        setSession(JSON.parse(raw));
-      } catch {
-        localStorage.removeItem(STORAGE_KEY);
+    return onAuthStateChanged(auth, async (fbUser) => {
+      if (!fbUser) {
+        setSession(null);
+        setLoading(false);
+        return;
       }
-    }
-    setLoading(false);
+      const { claims } = await fbUser.getIdTokenResult();
+      if (claims.role === 'admin') {
+        setSession({ role: 'admin' });
+      } else if (claims.role === 'cliente' && typeof claims.company === 'string') {
+        setSession({ role: 'cliente', company: claims.company as CompanyKey });
+      } else {
+        // Cuenta de Firebase sin claim válido (ej: admin recién creado al que todavía no
+        // se le corrió scripts/set-admin-claim.mjs) — no le damos sesión de la app.
+        setSession(null);
+      }
+      setLoading(false);
+    });
   }, []);
 
-  function persist(next: Session | null) {
-    setSession(next);
-    if (next) localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-    else localStorage.removeItem(STORAGE_KEY);
-  }
-
-  // Paso 1 del login de empresa: dispara el envío del código por mail. No cambia la sesión.
+  // Paso 1 del login de 2 factores: dispara el envío del código por mail. No cambia la sesión.
   async function requestCompanyCode(company: CompanyKey, email: string, password: string) {
     await requestCompanyCodeRequest(company, email, password);
   }
 
-  // Paso 2: valida el código de 6 dígitos y recién ahí abre la sesión.
+  // Paso 2: valida el código de 6 dígitos, cambia el JWT de Strapi por un custom token de
+  // Firebase y hace el login real. El listener de arriba arma la sesión solo.
   async function verifyCompanyCode(company: CompanyKey, email: string, code: string) {
-    const { jwt, user } = await verifyCompanyCodeRequest(company, email, code);
-    persist({ role: 'cliente', company, jwt, user });
+    const { jwt } = await verifyCompanyCodeRequest(company, email, code);
+    const token = await mintClientToken(company, jwt);
+    await signInWithCustomToken(auth, token);
   }
 
-  async function loginAdmin(credentials: { identifier: string; password: string }) {
+  async function loginAdmin(credentials: { email: string; password: string }) {
     await loginAdminRequest(credentials);
-    persist({ role: 'admin' });
   }
 
+  // Sesión heredada desde el backoffice: valida el JWT contra Strapi y sigue el mismo
+  // camino que el login por código (mint + signIn con custom token).
   async function loginWithToken(company: CompanyKey, jwt: string) {
-    const user = await verifyCompanyTokenRequest(company, jwt);
-    persist({ role: 'cliente', company, jwt, user });
+    await verifyCompanyTokenRequest(company, jwt);
+    const token = await mintClientToken(company, jwt);
+    await signInWithCustomToken(auth, token);
   }
 
   function logout() {
-    persist(null);
+    signOut(auth);
   }
 
   return (

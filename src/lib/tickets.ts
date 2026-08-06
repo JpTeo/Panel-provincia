@@ -10,8 +10,8 @@ import {
   updateDoc,
   where,
 } from 'firebase/firestore';
-import { db } from './firebase';
-import type { CompanyKey, HoursConfig, NewTicket, Ticket } from '../types';
+import { auth, db } from './firebase';
+import type { CompanyKey, HoursConfig, NewTicket, Ticket, TicketAuthor } from '../types';
 
 const ticketsCol = collection(db, 'tickets');
 const configDoc = doc(db, 'config', 'hours');
@@ -35,12 +35,30 @@ export function subscribeTickets(
   );
 }
 
+// Registra quién cargó el ticket a partir de la sesión de Firebase Auth (claims minteados
+// por api/mint-client-token.ts para clientes, o por scripts/set-admin-claim.mjs para el
+// admin) — nunca de datos que mande el propio formulario.
+async function currentAuthor(): Promise<TicketAuthor> {
+  const user = auth.currentUser;
+  if (!user) throw new Error('No hay sesión activa.');
+  const { claims } = await user.getIdTokenResult();
+  const role = claims.role as 'admin' | 'cliente';
+  return {
+    uid: user.uid,
+    role,
+    email: (role === 'admin' ? user.email : (claims.email as string | undefined)) ?? user.email ?? '',
+    ...(role === 'cliente' ? { company: claims.company as CompanyKey } : {}),
+  };
+}
+
 export async function createTicket(data: NewTicket): Promise<void> {
+  const createdBy = await currentAuthor();
   await addDoc(ticketsCol, {
     ...data,
     createdAt: Date.now(),
     estado: 'Pendiente',
     horas: null,
+    createdBy,
   });
 }
 

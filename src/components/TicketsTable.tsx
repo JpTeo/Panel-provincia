@@ -43,7 +43,7 @@ export function TicketsTable({ rows, emptyTitle, emptyHint, editLabel, onEdit, o
           </thead>
           <tbody>
             {rows.map((r) => {
-              const horasClass = r.horas == null ? '' : r.horas < 0 ? 'text-danger' : 'text-hecho';
+              const horasClass = r.horas == null ? '' : 'text-hecho';
               const web = COMPANY_STYLES[r.web];
               const estado = ESTADO_STYLES[r.estado];
               return (
@@ -74,6 +74,12 @@ export function TicketsTable({ rows, emptyTitle, emptyHint, editLabel, onEdit, o
                   </td>
                   <td className={`${tdClass} max-w-[200px] text-ink-soft`}>
                     <div className="whitespace-pre-wrap break-words">{r.comentarios}</div>
+                    {r.createdBy && (
+                      <div className="text-[11px] text-ink-faint mt-1">
+                        Cargado por {r.createdBy.email}
+                        {r.createdBy.role === 'admin' ? ' (Grupo Provincia)' : ''}
+                      </div>
+                    )}
                   </td>
                   <td className={tdClass}>
                     <span
@@ -84,7 +90,7 @@ export function TicketsTable({ rows, emptyTitle, emptyHint, editLabel, onEdit, o
                     </span>
                   </td>
                   <td className={`${tdClass} font-mono font-semibold ${horasClass}`}>
-                    {r.horas == null ? '—' : r.horas}
+                    {r.horas == null ? '—' : Math.abs(r.horas)}
                   </td>
                   <td className={tdClass}>
                     <button title={editLabel} onClick={() => onEdit(r)} className={btnIcon}>

@@ -27,14 +27,20 @@ export function AdminPanel() {
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
 
   useEffect(() => {
-    return subscribeTickets(setRows, () => showToast('No se pudieron cargar los registros.'));
+    return subscribeTickets(setRows, (err) => {
+      console.error(err);
+      showToast('No se pudieron cargar los registros.');
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
     return subscribeHoursConfig(
       (c) => setBudget(c.budget),
-      () => showToast('No se pudo cargar la configuración.'),
+      (err) => {
+        console.error(err);
+        showToast('No se pudo cargar la configuración.');
+      },
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

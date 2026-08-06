@@ -1,5 +1,7 @@
+import { signInWithEmailAndPassword } from 'firebase/auth';
 import type { CompanyKey, CompanyUser } from '../types';
 import { getCompanyConfig } from '../config/companies';
+import { auth } from './firebase';
 
 export interface CompanyLoginResult {
   jwt: string;
@@ -63,19 +65,29 @@ export async function verifyCompanyToken(company: CompanyKey, jwt: string): Prom
 }
 
 // ---- Admin (Grupo Provincia) ----
-// No hay backend propio para vos: usuario/contraseña fijos por variable de entorno, sin 2FA.
-//
-// ADVERTENCIA: cualquier VITE_* queda embebido en texto plano en el bundle JS que se sirve al
-// navegador — cualquiera que abra "ver código fuente" puede leerlo. Es aceptable acá solo porque
-// sos el único admin y no protege datos de terceros; no lo trates como un secreto real.
-export async function loginAdmin(credentials: { identifier: string; password: string }): Promise<void> {
-  const expectedUser = import.meta.env.VITE_ADMIN_USERNAME;
-  const expectedPass = import.meta.env.VITE_ADMIN_PASSWORD;
+// Login real de Firebase Auth (Email/Password). El usuario admin se crea a mano en la
+// consola de Firebase y se le asigna el custom claim `role: admin` una sola vez con
+// scripts/set-admin-claim.mjs — ver AuthContext para el chequeo de ese claim.
+export async function loginAdmin(credentials: { email: string; password: string }): Promise<void> {
+  try {
+    await signInWithEmailAndPassword(auth, credentials.email, credentials.password);
+  } catch {
+    throw new Error('Email o contraseña incorrectos.');
+  }
+}
 
-  if (!expectedUser || !expectedPass) {
-    throw new Error('Login de administrador todavía no está configurado (VITE_ADMIN_USERNAME / VITE_ADMIN_PASSWORD en .env.local).');
+// ---- Cliente: cambia el JWT de Strapi por un custom token de Firebase ----
+// El minteo necesita el Admin SDK (service account), así que vive en una función
+// serverless (api/mint-client-token.ts), no acá.
+export async function mintClientToken(company: CompanyKey, strapiJwt: string): Promise<string> {
+  const res = await fetch('/api/mint-client-token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ company, jwt: strapiJwt }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data?.error || 'No se pudo iniciar sesión.');
   }
-  if (credentials.identifier !== expectedUser || credentials.password !== expectedPass) {
-    throw new Error('Usuario o contraseña incorrectos.');
-  }
+  return data.token as string;
 }

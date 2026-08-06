@@ -8,22 +8,23 @@ interface Props {
 }
 
 export function HoursGauge({ monthLabel, monthRows, budget }: Props) {
-  const consumed = monthRows.reduce((s, r) => s + (r.horas != null && r.horas < 0 ? Math.abs(r.horas) : 0), 0);
+  const consumed = monthRows.reduce((s, r) => s + (r.horas != null ? Math.abs(r.horas) : 0), 0);
   const remaining = +(budget - consumed).toFixed(2);
   const segRows = monthRows
-    .filter((r): r is Ticket & { horas: number } => r.horas != null && r.horas < 0)
+    .filter((r): r is Ticket & { horas: number } => r.horas != null && r.horas !== 0)
     .sort((a, b) => (a.fecha || '').localeCompare(b.fecha || ''));
   const totalForWidth = Math.max(budget, consumed, 0.0001);
   const usedCompanies = [...new Set(segRows.map((r) => r.web))];
 
-  const remainingColor = remaining < 0 ? 'text-danger' : remaining <= budget * 0.2 ? 'text-proceso' : 'text-hecho';
+  const consumedColor = remaining < 0 ? 'text-danger' : remaining <= budget * 0.2 ? 'text-proceso' : 'text-hecho';
 
   return (
     <div className="bg-surface border border-line rounded-[10px] px-5 py-[18px] mb-[22px] shadow-card">
       <div className="flex justify-between items-baseline flex-wrap gap-2.5 mb-3">
         <span className="font-manrope font-bold text-sm">Horas del mes — {monthLabel}</span>
         <span className="font-mono text-[13px] text-ink-soft">
-          <b className={`text-[15px] ${remainingColor}`}>{remaining}</b> / {budget} hs disponibles
+          <b className={`text-[15px] ${consumedColor}`}>{consumed}</b> / {budget} hs consumidas
+          <span className="text-ink-faint"> · {remaining} disponibles</span>
         </span>
       </div>
       <div className="gauge-track relative h-[22px] rounded-md overflow-hidden flex border border-line">

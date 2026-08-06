@@ -1,0 +1,41 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null && request.auth.token.role == 'admin';
+    }
+    function isClienteOf(company) {
+      return request.auth != null
+        && request.auth.token.role == 'cliente'
+        && request.auth.token.company == company;
+    }
+
+    match /tickets/{ticketId} {
+      allow read: if isAdmin() || isClienteOf(resource.data.web);
+
+      allow create: if isAdmin() || (
+        isClienteOf(request.resource.data.web)
+        && request.resource.data.estado == 'Pendiente'
+        && request.resource.data.horas == null
+        && request.resource.data.createdBy.uid == request.auth.uid
+      );
+
+      // Cliente puede editar sus propios tickets (fecha/sección/corrección/img/
+      // comentarios) pero no tocar estado, horas, empresa ni la autoría.
+      allow update: if isAdmin() || (
+        isClienteOf(resource.data.web)
+        && request.resource.data.web == resource.data.web
+        && request.resource.data.estado == resource.data.estado
+        && request.resource.data.horas == resource.data.horas
+        && request.resource.data.createdBy == resource.data.createdBy
+      );
+
+      allow delete: if isAdmin() || isClienteOf(resource.data.web);
+    }
+
+    match /config/{docId} {
+      allow read: if request.auth != null;
+      allow write: if isAdmin();
+    }
+  }
+}

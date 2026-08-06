@@ -1,93 +1,110 @@
-import { useEffect, useState, type FormEvent } from 'react';
-import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
-import { COMPANIES, COMPANY_STYLES } from '../config/companies';
-import type { CompanyKey } from '../types';
-import { btnGhost, btnPrimary, errText, fieldInput, fieldLabel } from '../components/ui';
+import { useEffect, useState, type FormEvent } from "react";
+import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import { COMPANIES, COMPANY_STYLES } from "../config/companies";
+import type { CompanyKey } from "../types";
+import {
+  btnGhost,
+  btnPrimary,
+  errText,
+  fieldInput,
+  fieldLabel,
+} from "../components/ui";
 
-type View = 'select' | 'company-credentials' | 'company-code' | 'admin-login';
+type View = "select" | "company-credentials" | "company-code" | "admin-login";
 
 export function Login() {
-  const { session, loading, requestCompanyCode, verifyCompanyCode, loginAdmin, loginWithToken } = useAuth();
+  const {
+    session,
+    loading,
+    requestCompanyCode,
+    verifyCompanyCode,
+    loginAdmin,
+    loginWithToken,
+  } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
-  const [view, setView] = useState<View>('select');
+  const [view, setView] = useState<View>("select");
   const [company, setCompany] = useState<CompanyKey | null>(null);
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [code, setCode] = useState('');
-  const [adminUser, setAdminUser] = useState('');
-  const [adminPass, setAdminPass] = useState('');
-  const [err, setErr] = useState('');
-  const [info, setInfo] = useState('');
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [code, setCode] = useState("");
+  const [adminEmail, setAdminEmail] = useState("");
+  const [adminPass, setAdminPass] = useState("");
+  const [err, setErr] = useState("");
+  const [info, setInfo] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [ssoChecking, setSsoChecking] = useState(true);
 
   // Sesión heredada desde el backoffice de una empresa: /login?empresa=Fondos&token=...
   useEffect(() => {
-    const empresaParam = searchParams.get('empresa') as CompanyKey | null;
-    const token = searchParams.get('token');
+    const empresaParam = searchParams.get("empresa") as CompanyKey | null;
+    const token = searchParams.get("token");
     if (!empresaParam || !token) {
       setSsoChecking(false);
       return;
     }
     loginWithToken(empresaParam, token)
-      .then(() => navigate('/cliente', { replace: true }))
+      .then(() => navigate("/cliente", { replace: true }))
       .catch(() => {
-        setErr('No se pudo validar la sesión del backoffice. Iniciá sesión manualmente.');
+        setErr(
+          "No se pudo validar la sesión del backoffice. Iniciá sesión manualmente."
+        );
         setSsoChecking(false);
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   if (loading || ssoChecking) return null;
-  if (session?.role === 'admin') return <Navigate to="/admin" replace />;
-  if (session?.role === 'cliente') return <Navigate to="/cliente" replace />;
+  if (session?.role === "admin") return <Navigate to="/admin" replace />;
+  if (session?.role === "cliente") return <Navigate to="/cliente" replace />;
 
   function selectCompany(key: CompanyKey) {
     setCompany(key);
-    setEmail('');
-    setPassword('');
-    setCode('');
-    setErr('');
-    setInfo('');
-    setView('company-credentials');
+    setEmail("");
+    setPassword("");
+    setCode("");
+    setErr("");
+    setInfo("");
+    setView("company-credentials");
   }
 
   function goToAdmin() {
-    setAdminUser('');
-    setAdminPass('');
-    setErr('');
-    setInfo('');
-    setView('admin-login');
+    setAdminEmail("");
+    setAdminPass("");
+    setErr("");
+    setInfo("");
+    setView("admin-login");
   }
 
   function backToSelect() {
-    setView('select');
+    setView("select");
     setCompany(null);
-    setErr('');
-    setInfo('');
+    setErr("");
+    setInfo("");
   }
 
   function backToCredentials() {
-    setView('company-credentials');
-    setCode('');
-    setErr('');
-    setInfo('');
+    setView("company-credentials");
+    setCode("");
+    setErr("");
+    setInfo("");
   }
 
   async function handleRequestCode(e: FormEvent) {
     e.preventDefault();
     if (!company) return;
-    setErr('');
+    setErr("");
     setSubmitting(true);
     try {
       await requestCompanyCode(company, email, password);
       setInfo(`Te enviamos un código de 6 dígitos a ${email}.`);
-      setView('company-code');
+      setView("company-code");
     } catch (e) {
-      setErr(e instanceof Error ? e.message : 'No se pudo solicitar el código.');
+      setErr(
+        e instanceof Error ? e.message : "No se pudo solicitar el código."
+      );
     } finally {
       setSubmitting(false);
     }
@@ -96,13 +113,13 @@ export function Login() {
   async function handleVerifyCode(e: FormEvent) {
     e.preventDefault();
     if (!company) return;
-    setErr('');
+    setErr("");
     setSubmitting(true);
     try {
       await verifyCompanyCode(company, email, code);
-      navigate('/cliente', { replace: true });
+      navigate("/cliente", { replace: true });
     } catch (e) {
-      setErr(e instanceof Error ? e.message : 'Código inválido.');
+      setErr(e instanceof Error ? e.message : "Código inválido.");
     } finally {
       setSubmitting(false);
     }
@@ -110,13 +127,13 @@ export function Login() {
 
   async function handleResendCode() {
     if (!company) return;
-    setErr('');
+    setErr("");
     setSubmitting(true);
     try {
       await requestCompanyCode(company, email, password);
       setInfo(`Te reenviamos el código a ${email}.`);
     } catch (e) {
-      setErr(e instanceof Error ? e.message : 'No se pudo reenviar el código.');
+      setErr(e instanceof Error ? e.message : "No se pudo reenviar el código.");
     } finally {
       setSubmitting(false);
     }
@@ -124,13 +141,13 @@ export function Login() {
 
   async function handleAdminSubmit(e: FormEvent) {
     e.preventDefault();
-    setErr('');
+    setErr("");
     setSubmitting(true);
     try {
-      await loginAdmin({ identifier: adminUser, password: adminPass });
-      navigate('/admin', { replace: true });
+      await loginAdmin({ email: adminEmail, password: adminPass });
+      navigate("/admin", { replace: true });
     } catch (e) {
-      setErr(e instanceof Error ? e.message : 'No se pudo iniciar sesión.');
+      setErr(e instanceof Error ? e.message : "No se pudo iniciar sesión.");
     } finally {
       setSubmitting(false);
     }
@@ -143,12 +160,16 @@ export function Login() {
           <p className="font-mono text-[11px] tracking-[.08em] uppercase text-primary font-semibold mb-1.5">
             Grupo Provincia
           </p>
-          <h1 className="font-manrope font-extrabold text-2xl m-0 text-ink tracking-tight">Mantenimiento</h1>
-          <p className="text-ink-soft text-[13.5px] mt-1">Ingresá para reportar o seguir correcciones.</p>
+          <h1 className="font-manrope font-extrabold text-2xl m-0 text-ink tracking-tight">
+            Mantenimiento
+          </h1>
+          <p className="text-ink-soft text-[13.5px] mt-1">
+            Ingresá para reportar o seguir correcciones.
+          </p>
         </div>
 
         <div className="bg-surface border border-line rounded-[10px] shadow-card p-6">
-          {view === 'select' && (
+          {view === "select" && (
             <>
               <p className={fieldLabel}>Elegí tu empresa</p>
               <div className="grid grid-cols-2 gap-2.5 mb-5">
@@ -160,19 +181,24 @@ export function Login() {
                       onClick={() => selectCompany(c.key)}
                       className="flex items-center gap-2 px-3 py-3 rounded-lg border border-line text-left text-[13px] font-semibold text-ink hover:bg-line-soft transition-colors"
                     >
-                      <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${s.dot}`} />
-                      {c.label.replace('Provincia ', '')}
+                      <span
+                        className={`w-2.5 h-2.5 rounded-full shrink-0 ${s.dot}`}
+                      />
+                      {c.label.replace("Provincia ", "")}
                     </button>
                   );
                 })}
               </div>
-              <button onClick={goToAdmin} className={`${btnGhost} w-full justify-center`}>
-                Ingresar como Grupo Provincia
+              <button
+                onClick={goToAdmin}
+                className={`${btnGhost} w-full justify-center`}
+              >
+                Ingresar como Teo Coop
               </button>
             </>
           )}
 
-          {view === 'company-credentials' && (
+          {view === "company-credentials" && (
             <form onSubmit={handleRequestCode} className="grid gap-3.5">
               <p className={fieldLabel}>{company}</p>
               <div>
@@ -198,17 +224,25 @@ export function Login() {
               </div>
               {err && <p className={errText}>{err}</p>}
               <div className="flex gap-2 mt-1.5">
-                <button type="button" className={btnGhost} onClick={backToSelect}>
+                <button
+                  type="button"
+                  className={btnGhost}
+                  onClick={backToSelect}
+                >
                   Volver
                 </button>
-                <button type="submit" className={`${btnPrimary} flex-1 justify-center`} disabled={submitting}>
-                  {submitting ? 'Enviando código…' : 'Continuar'}
+                <button
+                  type="submit"
+                  className={`${btnPrimary} flex-1 justify-center`}
+                  disabled={submitting}
+                >
+                  {submitting ? "Enviando código…" : "Continuar"}
                 </button>
               </div>
             </form>
           )}
 
-          {view === 'company-code' && (
+          {view === "company-code" && (
             <form onSubmit={handleVerifyCode} className="grid gap-3.5">
               <p className={fieldLabel}>{company}</p>
               {info && <p className="text-ink-soft text-[13.5px]">{info}</p>}
@@ -222,18 +256,30 @@ export function Login() {
                   placeholder="000000"
                   className={`${fieldInput} tracking-[0.3em] text-center font-mono`}
                   value={code}
-                  onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                  onChange={(e) =>
+                    setCode(e.target.value.replace(/\D/g, "").slice(0, 6))
+                  }
                   required
                 />
-                <p className="text-[11.5px] text-ink-faint mt-1">Vence a los 10 minutos. Máximo 5 intentos.</p>
+                <p className="text-[11.5px] text-ink-faint mt-1">
+                  Vence a los 10 minutos. Máximo 5 intentos.
+                </p>
               </div>
               {err && <p className={errText}>{err}</p>}
               <div className="flex gap-2 mt-1.5">
-                <button type="button" className={btnGhost} onClick={backToCredentials}>
+                <button
+                  type="button"
+                  className={btnGhost}
+                  onClick={backToCredentials}
+                >
                   Volver
                 </button>
-                <button type="submit" className={`${btnPrimary} flex-1 justify-center`} disabled={submitting}>
-                  {submitting ? 'Verificando…' : 'Ingresar'}
+                <button
+                  type="submit"
+                  className={`${btnPrimary} flex-1 justify-center`}
+                  disabled={submitting}
+                >
+                  {submitting ? "Verificando…" : "Ingresar"}
                 </button>
               </div>
               <button
@@ -247,17 +293,17 @@ export function Login() {
             </form>
           )}
 
-          {view === 'admin-login' && (
+          {view === "admin-login" && (
             <form onSubmit={handleAdminSubmit} className="grid gap-3.5">
-              <p className={fieldLabel}>Grupo Provincia · Acceso interno</p>
+              <p className={fieldLabel}>Teo Coop · Acceso interno</p>
               <div>
-                <label className={fieldLabel}>Usuario</label>
+                <label className={fieldLabel}>Email</label>
                 <input
-                  type="text"
+                  type="email"
                   autoFocus
                   className={fieldInput}
-                  value={adminUser}
-                  onChange={(e) => setAdminUser(e.target.value)}
+                  value={adminEmail}
+                  onChange={(e) => setAdminEmail(e.target.value)}
                   required
                 />
               </div>
@@ -273,11 +319,19 @@ export function Login() {
               </div>
               {err && <p className={errText}>{err}</p>}
               <div className="flex gap-2 mt-1.5">
-                <button type="button" className={btnGhost} onClick={backToSelect}>
+                <button
+                  type="button"
+                  className={btnGhost}
+                  onClick={backToSelect}
+                >
                   Volver
                 </button>
-                <button type="submit" className={`${btnPrimary} flex-1 justify-center`} disabled={submitting}>
-                  {submitting ? 'Ingresando…' : 'Ingresar'}
+                <button
+                  type="submit"
+                  className={`${btnPrimary} flex-1 justify-center`}
+                  disabled={submitting}
+                >
+                  {submitting ? "Ingresando…" : "Ingresar"}
                 </button>
               </div>
             </form>

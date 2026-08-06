@@ -12,6 +12,9 @@ dist
 dist-ssr
 *.local
 
+# Service account de Firebase Admin SDK (scripts/set-admin-claim.mjs) — nunca se commitea.
+service-account*.json
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
@@ -22,3 +25,4 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+.vercel
