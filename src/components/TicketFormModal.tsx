@@ -2,12 +2,11 @@ import { useEffect, useState, type ChangeEvent } from 'react';
 import type { CompanyKey, NewTicket, Ticket } from '../types';
 import { Modal } from './Modal';
 import { btnGhost, btnIcon, btnPrimary, errText, fieldHint, fieldInput, fieldLabel } from './ui';
-import { COMPANIES } from '../config/companies';
 import { resizeImage } from '../lib/image';
 
 interface Props {
   ticket: Ticket | null; // null = alta
-  defaultCompany?: CompanyKey;
+  defaultCompany: CompanyKey;
   onClose: () => void;
   onSave: (data: NewTicket, editingId: string | null) => Promise<void>;
   onDelete: (id: string) => Promise<void>;
@@ -15,7 +14,9 @@ interface Props {
 
 export function TicketFormModal({ ticket, defaultCompany, onClose, onSave, onDelete }: Props) {
   const [fecha, setFecha] = useState('');
-  const [web, setWeb] = useState<CompanyKey>(defaultCompany ?? 'Fondos');
+  // La empresa la fija el login del cliente, nunca se elige a mano: las reglas de Firestore
+  // exigen que `web` coincida con `request.auth.token.company` al crear.
+  const web = ticket ? ticket.web : defaultCompany;
   const [seccion, setSeccion] = useState('');
   const [correccion, setCorreccion] = useState('');
   const [comentarios, setComentarios] = useState('');
@@ -25,13 +26,12 @@ export function TicketFormModal({ ticket, defaultCompany, onClose, onSave, onDel
 
   useEffect(() => {
     setFecha(ticket ? ticket.fecha : new Date().toISOString().slice(0, 10));
-    setWeb(ticket ? ticket.web : (defaultCompany ?? 'Fondos'));
     setSeccion(ticket ? ticket.seccion : '');
     setCorreccion(ticket ? ticket.correccion : '');
     setComentarios(ticket ? ticket.comentarios : '');
     setImg(ticket ? ticket.img : null);
     setErr('');
-  }, [ticket, defaultCompany]);
+  }, [ticket]);
 
   async function handleFile(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -104,13 +104,7 @@ export function TicketFormModal({ ticket, defaultCompany, onClose, onSave, onDel
         </div>
         <div>
           <label className={fieldLabel}>Web</label>
-          <select className={fieldInput} value={web} onChange={(e) => setWeb(e.target.value as CompanyKey)}>
-            {COMPANIES.map((c) => (
-              <option key={c.key} value={c.key}>
-                {c.label}
-              </option>
-            ))}
-          </select>
+          <input type="text" className={`${fieldInput} bg-line/40 text-ink-soft`} value={web} disabled readOnly />
         </div>
       </div>
       <div>

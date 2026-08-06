@@ -1,20 +1,26 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useAuth } from '../context/AuthContext';
-import { createTicket, deleteTicket, subscribeHoursConfig, subscribeTickets, updateTicket } from '../lib/tickets';
-import type { NewTicket, Ticket } from '../types';
-import { monthKey, monthLabel } from '../lib/date';
-import { HoursGauge } from '../components/HoursGauge';
-import { MonthSelect } from '../components/MonthSelect';
-import { TicketsTable } from '../components/TicketsTable';
-import { TicketFormModal } from '../components/TicketFormModal';
-import { Lightbox } from '../components/Lightbox';
-import { Toast } from '../components/Toast';
-import { useToast } from '../hooks/useToast';
-import { btnGhost, btnPrimary } from '../components/ui';
+import { useEffect, useMemo, useState } from "react";
+import { useAuth } from "../context/AuthContext";
+import {
+  createTicket,
+  deleteTicket,
+  subscribeHoursConfig,
+  subscribeTickets,
+  updateTicket,
+} from "../lib/tickets";
+import type { NewTicket, Ticket } from "../types";
+import { monthKey, monthLabel } from "../lib/date";
+import { HoursGauge } from "../components/HoursGauge";
+import { MonthSelect } from "../components/MonthSelect";
+import { TicketsTable } from "../components/TicketsTable";
+import { TicketFormModal } from "../components/TicketFormModal";
+import { Lightbox } from "../components/Lightbox";
+import { Toast } from "../components/Toast";
+import { useToast } from "../hooks/useToast";
+import { btnGhost, btnPrimary } from "../components/ui";
 
 export function ClientPanel() {
   const { session, logout } = useAuth();
-  const company = session?.role === 'cliente' ? session.company : null;
+  const company = session?.role === "cliente" ? session.company : null;
   const { toastMessage, showToast } = useToast();
 
   // El bolsón de horas es compartido entre las 4 empresas, por eso `rows` no se filtra por
@@ -28,15 +34,10 @@ export function ClientPanel() {
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!company) return;
-    return subscribeTickets(
-      setRows,
-      (err) => {
-        console.error(err);
-        showToast('No se pudieron cargar los registros.');
-      },
-      company,
-    );
+    return subscribeTickets(setRows, (err) => {
+      console.error(err);
+      showToast("No se pudieron cargar los registros.");
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [company]);
 
@@ -45,8 +46,8 @@ export function ClientPanel() {
       (c) => setBudget(c.budget),
       (err) => {
         console.error(err);
-        showToast('No se pudo cargar la configuración.');
-      },
+        showToast("No se pudo cargar la configuración.");
+      }
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -54,22 +55,28 @@ export function ClientPanel() {
   const months = useMemo(() => {
     const keys = new Set([monthKey(new Date())]);
     rows.forEach((r) => {
-      if (r.fecha) keys.add(monthKey(new Date(r.fecha + 'T00:00:00')));
+      if (r.fecha) keys.add(monthKey(new Date(r.fecha + "T00:00:00")));
     });
     return [...keys].sort().reverse();
   }, [rows]);
 
   const monthRows = useMemo(
-    () => rows.filter((r) => r.fecha && monthKey(new Date(r.fecha + 'T00:00:00')) === activeMonth),
-    [rows, activeMonth],
+    () =>
+      rows.filter(
+        (r) =>
+          r.fecha && monthKey(new Date(r.fecha + "T00:00:00")) === activeMonth
+      ),
+    [rows, activeMonth]
   );
 
-  const filteredRows = useMemo(
+  // La tabla muestra los tickets de las 4 empresas (permitido por las reglas de Firestore);
+  // solo se restringe qué puede editar/crear cada cliente, no qué puede ver.
+  const sortedRows = useMemo(
     () =>
-      monthRows
-        .filter((r) => r.web === company)
-        .sort((a, b) => a.fecha.localeCompare(b.fecha) || a.createdAt - b.createdAt),
-    [monthRows, company],
+      [...monthRows].sort(
+        (a, b) => a.fecha.localeCompare(b.fecha) || a.createdAt - b.createdAt
+      ),
+    [monthRows]
   );
 
   function openNew() {
@@ -84,12 +91,12 @@ export function ClientPanel() {
   async function handleSave(data: NewTicket, editingId: string | null) {
     if (editingId) await updateTicket(editingId, data);
     else await createTicket(data);
-    showToast('Guardado.');
+    showToast("Guardado.");
   }
 
   async function handleDelete(id: string) {
     await deleteTicket(id);
-    showToast('Eliminado.');
+    showToast("Eliminado.");
   }
 
   if (!company) return null;
@@ -99,10 +106,14 @@ export function ClientPanel() {
       <header className="flex justify-between items-end gap-5 mb-[22px] flex-wrap">
         <div>
           <p className="font-mono text-[11px] tracking-[.08em] uppercase text-primary font-semibold mb-1.5">
-            Grupo Provincia · Mantenimiento evolutivo
+            Provincia Servicios Financieros · Mantenimiento evolutivo
           </p>
-          <h1 className="font-manrope font-extrabold text-2xl m-0 text-ink tracking-tight">{company}</h1>
-          <p className="text-ink-soft text-[13.5px] mt-1">Registro de correcciones y horas del bolsón mensual.</p>
+          <h1 className="font-manrope font-extrabold text-2xl m-0 text-ink tracking-tight">
+            {company}
+          </h1>
+          <p className="text-ink-soft text-[13.5px] mt-1">
+            Registro de correcciones y horas del bolsón mensual.
+          </p>
         </div>
         <div className="flex gap-2">
           <button className={btnPrimary} onClick={openNew}>
@@ -114,19 +125,28 @@ export function ClientPanel() {
         </div>
       </header>
 
-      <HoursGauge monthLabel={monthLabel(activeMonth)} monthRows={monthRows} budget={budget} />
+      <HoursGauge
+        monthLabel={monthLabel(activeMonth)}
+        monthRows={monthRows}
+        budget={budget}
+      />
 
       <div className="flex justify-end items-center gap-3.5 mb-3.5 flex-wrap">
-        <MonthSelect months={months} active={activeMonth} onChange={setActiveMonth} />
+        <MonthSelect
+          months={months}
+          active={activeMonth}
+          onChange={setActiveMonth}
+        />
       </div>
 
       <TicketsTable
-        rows={filteredRows}
+        rows={sortedRows}
         emptyTitle="No hay correcciones cargadas"
         emptyHint='Probá otro mes, o agregá la primera con "+ Nueva corrección".'
         editLabel="Editar"
         onEdit={openEdit}
         onImageClick={setLightboxSrc}
+        canEdit={(r) => r.web === company}
       />
 
       {modalOpen && (

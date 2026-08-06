@@ -1,40 +1,41 @@
 @import "tailwindcss";
 
 @theme {
-  --font-manrope: 'Manrope', sans-serif;
-  --font-inter: 'Inter', sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
+  --font-manrope: "Manrope", sans-serif;
+  --font-inter: "Inter", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
 
-  --color-bg: #F5F7F8;
-  --color-surface: #FFFFFF;
-  --color-ink: #10202C;
-  --color-ink-soft: #5B7184;
-  --color-ink-faint: #8FA1AF;
-  --color-line: #E1E7EA;
-  --color-line-soft: #EEF1F3;
-  --color-primary: #0E3A53;
+  --color-bg: #d9d9d9;
+  --color-surface: #ffffff;
+  --color-ink: #10202c;
+  --color-ink-soft: #455866;
+  --color-ink-faint: #8fa1af;
+  --color-line: #e1e7ea;
+  --color-line-soft: #eef1f3;
+  --color-primary: #0e3a53;
   --color-primary-dark: #0a2c3f;
-  --color-primary-soft: #E7EEF1;
+  --color-primary-soft: #e7eef1;
 
-  --color-fondos: #1A8F72;
-  --color-fondos-soft: #E4F4F0;
-  --color-bursatil: #2A5FD9;
-  --color-bursatil-soft: #E7ECFB;
-  --color-servicios: #C96A1F;
-  --color-servicios-soft: #FBEDE0;
-  --color-fideicomisos: #7349C9;
-  --color-fideicomisos-soft: #EFE8FB;
+  --color-fondos: #1a8f72;
+  --color-fondos-soft: #e4f4f0;
+  --color-bursatil: #2a5fd9;
+  --color-bursatil-soft: #e7ecfb;
+  --color-servicios: #c96a1f;
+  --color-servicios-soft: #fbede0;
+  --color-fideicomisos: #7349c9;
+  --color-fideicomisos-soft: #efe8fb;
 
-  --color-pendiente: #8294A3;
-  --color-pendiente-soft: #EEF1F3;
-  --color-proceso: #B9821F;
-  --color-proceso-soft: #FBF1DF;
-  --color-hecho: #1A8F72;
-  --color-hecho-soft: #E4F4F0;
+  --color-pendiente: #8294a3;
+  --color-pendiente-soft: #eef1f3;
+  --color-proceso: #b9821f;
+  --color-proceso-soft: #fbf1df;
+  --color-hecho: #1a8f72;
+  --color-hecho-soft: #e4f4f0;
 
-  --color-danger: #C2473A;
+  --color-danger: #c2473a;
 
-  --shadow-card: 0 1px 2px rgba(16,32,44,.06), 0 8px 24px -12px rgba(16,32,44,.12);
+  --shadow-card: 0 1px 2px rgba(16, 32, 44, 0.06),
+    0 8px 24px -12px rgba(16, 32, 44, 0.12);
 }
 
 body {
@@ -47,8 +48,20 @@ body {
 }
 
 .gauge-track {
-  background-image: repeating-linear-gradient(135deg, var(--color-line-soft), var(--color-line-soft) 6px, #fff 6px, #fff 12px);
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--color-line-soft),
+    var(--color-line-soft) 6px,
+    #fff 6px,
+    #fff 12px
+  );
 }
 .gauge-overflow {
-  background-image: repeating-linear-gradient(135deg, var(--color-danger), var(--color-danger) 5px, #fff 5px, #fff 10px);
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--color-danger),
+    var(--color-danger) 5px,
+    #fff 5px,
+    #fff 10px
+  );
 }

@@ -11,6 +11,7 @@ import {
   where,
 } from 'firebase/firestore';
 import { auth, db } from './firebase';
+import { notifyTicketEvent } from './notify';
 import type { CompanyKey, HoursConfig, NewTicket, Ticket, TicketAuthor } from '../types';
 
 const ticketsCol = collection(db, 'tickets');
@@ -53,13 +54,14 @@ async function currentAuthor(): Promise<TicketAuthor> {
 
 export async function createTicket(data: NewTicket): Promise<void> {
   const createdBy = await currentAuthor();
-  await addDoc(ticketsCol, {
+  const ref = await addDoc(ticketsCol, {
     ...data,
     createdAt: Date.now(),
     estado: 'Pendiente',
     horas: null,
     createdBy,
   });
+  void notifyTicketEvent(ref.id, 'created');
 }
 
 export async function updateTicket(id: string, patch: Partial<Ticket>): Promise<void> {

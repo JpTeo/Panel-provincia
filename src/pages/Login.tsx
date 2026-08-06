@@ -152,192 +152,200 @@ export function Login() {
       setSubmitting(false);
     }
   }
-
+  const logos = ["fondos.svg", "bursatil.svg", "psf.svg", "fideicomisos.svg"];
   return (
-    <div className="min-h-screen flex items-center justify-center p-5">
-      <div className="w-full max-w-[420px]">
-        <div className="mb-7 text-center">
-          <p className="font-mono text-[11px] tracking-[.08em] uppercase text-primary font-semibold mb-1.5">
-            Grupo Provincia
-          </p>
-          <h1 className="font-manrope font-extrabold text-2xl m-0 text-ink tracking-tight">
-            Mantenimiento
-          </h1>
-          <p className="text-ink-soft text-[13.5px] mt-1">
-            Ingresá para reportar o seguir correcciones.
-          </p>
-        </div>
+    <div className="min-h-screen flex flex-col justify-between items-center py-20">
+      <div className="flex w-full gap-10 justify-center h-[3rem]">
+        {logos.map((item) => (
+          <img src={item} key={item} className="objet-cover h-full" />
+        ))}
+      </div>
+      <div className="flex-1 flex items-center justify-center p-5">
+        <div className="w-full max-w-[420px]">
+          <div className="mb-7 text-center">
+            <p className="font-mono text-xl uppercase text-primary font-semibold mb-2">
+              Provincia Servicios Financieros
+            </p>
+            <h1 className="font-manrope font-extrabold text-2xl m-0 text-ink tracking-tight">
+              Mantenimiento
+            </h1>
+            <p className="text-ink-soft text-sm mt-1">
+              Ingresá para reportar o seguir correcciones.
+            </p>
+          </div>
 
-        <div className="bg-surface border border-line rounded-[10px] shadow-card p-6">
-          {view === "select" && (
-            <>
-              <p className={fieldLabel}>Elegí tu empresa</p>
-              <div className="grid grid-cols-2 gap-2.5 mb-5">
-                {COMPANIES.map((c) => {
-                  const s = COMPANY_STYLES[c.key];
-                  return (
-                    <button
-                      key={c.key}
-                      onClick={() => selectCompany(c.key)}
-                      className="flex items-center gap-2 px-3 py-3 rounded-lg border border-line text-left text-[13px] font-semibold text-ink hover:bg-line-soft transition-colors"
-                    >
-                      <span
-                        className={`w-2.5 h-2.5 rounded-full shrink-0 ${s.dot}`}
-                      />
-                      {c.label.replace("Provincia ", "")}
-                    </button>
-                  );
-                })}
-              </div>
-              <button
-                onClick={goToAdmin}
-                className={`${btnGhost} w-full justify-center`}
-              >
-                Ingresar como Teo Coop
-              </button>
-            </>
-          )}
+          <div className="bg-surface border border-line rounded-[10px] shadow-card p-6">
+            {view === "select" && (
+              <>
+                <p className={fieldLabel}>Elegí tu empresa</p>
+                <div className="grid grid-cols-2 gap-2.5 mb-5">
+                  {COMPANIES.map((c) => {
+                    const s = COMPANY_STYLES[c.key];
+                    return (
+                      <button
+                        key={c.key}
+                        onClick={() => selectCompany(c.key)}
+                        className="flex items-center gap-2 px-3 py-3 rounded-lg border border-line text-left text-[13px] font-semibold text-ink hover:bg-line-soft transition-colors"
+                      >
+                        <span
+                          className={`w-2.5 h-2.5 rounded-full shrink-0 ${s.dot}`}
+                        />
+                        {c.label.replace("Provincia ", "")}
+                      </button>
+                    );
+                  })}
+                </div>
+                <button
+                  onClick={goToAdmin}
+                  className={`${btnGhost} w-full justify-center`}
+                >
+                  Ingresar como Teo Coop
+                </button>
+              </>
+            )}
 
-          {view === "company-credentials" && (
-            <form onSubmit={handleRequestCode} className="grid gap-3.5">
-              <p className={fieldLabel}>{company}</p>
-              <div>
-                <label className={fieldLabel}>Email</label>
-                <input
-                  type="email"
-                  autoFocus
-                  className={fieldInput}
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                />
-              </div>
-              <div>
-                <label className={fieldLabel}>Contraseña</label>
-                <input
-                  type="password"
-                  className={fieldInput}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                />
-              </div>
-              {err && <p className={errText}>{err}</p>}
-              <div className="flex gap-2 mt-1.5">
+            {view === "company-credentials" && (
+              <form onSubmit={handleRequestCode} className="grid gap-3.5">
+                <p className={fieldLabel}>{company}</p>
+                <div>
+                  <label className={fieldLabel}>Email</label>
+                  <input
+                    type="email"
+                    autoFocus
+                    className={fieldInput}
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                  />
+                </div>
+                <div>
+                  <label className={fieldLabel}>Contraseña</label>
+                  <input
+                    type="password"
+                    className={fieldInput}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                  />
+                </div>
+                {err && <p className={errText}>{err}</p>}
+                <div className="flex gap-2 mt-1.5">
+                  <button
+                    type="button"
+                    className={btnGhost}
+                    onClick={backToSelect}
+                  >
+                    Volver
+                  </button>
+                  <button
+                    type="submit"
+                    className={`${btnPrimary} flex-1 justify-center`}
+                    disabled={submitting}
+                  >
+                    {submitting ? "Enviando código…" : "Continuar"}
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {view === "company-code" && (
+              <form onSubmit={handleVerifyCode} className="grid gap-3.5">
+                <p className={fieldLabel}>{company}</p>
+                {info && <p className="text-ink-soft text-[13.5px]">{info}</p>}
+                <div>
+                  <label className={fieldLabel}>Código de verificación</label>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={6}
+                    autoFocus
+                    placeholder="000000"
+                    className={`${fieldInput} tracking-[0.3em] text-center font-mono`}
+                    value={code}
+                    onChange={(e) =>
+                      setCode(e.target.value.replace(/\D/g, "").slice(0, 6))
+                    }
+                    required
+                  />
+                  <p className="text-[11.5px] text-ink-faint mt-1">
+                    Vence a los 10 minutos. Máximo 5 intentos.
+                  </p>
+                </div>
+                {err && <p className={errText}>{err}</p>}
+                <div className="flex gap-2 mt-1.5">
+                  <button
+                    type="button"
+                    className={btnGhost}
+                    onClick={backToCredentials}
+                  >
+                    Volver
+                  </button>
+                  <button
+                    type="submit"
+                    className={`${btnPrimary} flex-1 justify-center`}
+                    disabled={submitting}
+                  >
+                    {submitting ? "Verificando…" : "Ingresar"}
+                  </button>
+                </div>
                 <button
                   type="button"
-                  className={btnGhost}
-                  onClick={backToSelect}
-                >
-                  Volver
-                </button>
-                <button
-                  type="submit"
-                  className={`${btnPrimary} flex-1 justify-center`}
+                  onClick={handleResendCode}
                   disabled={submitting}
+                  className="text-[12.5px] text-primary font-semibold text-center hover:underline"
                 >
-                  {submitting ? "Enviando código…" : "Continuar"}
+                  Reenviar código
                 </button>
-              </div>
-            </form>
-          )}
+              </form>
+            )}
 
-          {view === "company-code" && (
-            <form onSubmit={handleVerifyCode} className="grid gap-3.5">
-              <p className={fieldLabel}>{company}</p>
-              {info && <p className="text-ink-soft text-[13.5px]">{info}</p>}
-              <div>
-                <label className={fieldLabel}>Código de verificación</label>
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  maxLength={6}
-                  autoFocus
-                  placeholder="000000"
-                  className={`${fieldInput} tracking-[0.3em] text-center font-mono`}
-                  value={code}
-                  onChange={(e) =>
-                    setCode(e.target.value.replace(/\D/g, "").slice(0, 6))
-                  }
-                  required
-                />
-                <p className="text-[11.5px] text-ink-faint mt-1">
-                  Vence a los 10 minutos. Máximo 5 intentos.
-                </p>
-              </div>
-              {err && <p className={errText}>{err}</p>}
-              <div className="flex gap-2 mt-1.5">
-                <button
-                  type="button"
-                  className={btnGhost}
-                  onClick={backToCredentials}
-                >
-                  Volver
-                </button>
-                <button
-                  type="submit"
-                  className={`${btnPrimary} flex-1 justify-center`}
-                  disabled={submitting}
-                >
-                  {submitting ? "Verificando…" : "Ingresar"}
-                </button>
-              </div>
-              <button
-                type="button"
-                onClick={handleResendCode}
-                disabled={submitting}
-                className="text-[12.5px] text-primary font-semibold text-center hover:underline"
-              >
-                Reenviar código
-              </button>
-            </form>
-          )}
-
-          {view === "admin-login" && (
-            <form onSubmit={handleAdminSubmit} className="grid gap-3.5">
-              <p className={fieldLabel}>Teo Coop · Acceso interno</p>
-              <div>
-                <label className={fieldLabel}>Email</label>
-                <input
-                  type="email"
-                  autoFocus
-                  className={fieldInput}
-                  value={adminEmail}
-                  onChange={(e) => setAdminEmail(e.target.value)}
-                  required
-                />
-              </div>
-              <div>
-                <label className={fieldLabel}>Contraseña</label>
-                <input
-                  type="password"
-                  className={fieldInput}
-                  value={adminPass}
-                  onChange={(e) => setAdminPass(e.target.value)}
-                  required
-                />
-              </div>
-              {err && <p className={errText}>{err}</p>}
-              <div className="flex gap-2 mt-1.5">
-                <button
-                  type="button"
-                  className={btnGhost}
-                  onClick={backToSelect}
-                >
-                  Volver
-                </button>
-                <button
-                  type="submit"
-                  className={`${btnPrimary} flex-1 justify-center`}
-                  disabled={submitting}
-                >
-                  {submitting ? "Ingresando…" : "Ingresar"}
-                </button>
-              </div>
-            </form>
-          )}
+            {view === "admin-login" && (
+              <form onSubmit={handleAdminSubmit} className="grid gap-3.5">
+                <p className={fieldLabel}>Teo Coop · Acceso interno</p>
+                <div>
+                  <label className={fieldLabel}>Email</label>
+                  <input
+                    type="email"
+                    autoFocus
+                    className={fieldInput}
+                    value={adminEmail}
+                    onChange={(e) => setAdminEmail(e.target.value)}
+                    required
+                  />
+                </div>
+                <div>
+                  <label className={fieldLabel}>Contraseña</label>
+                  <input
+                    type="password"
+                    className={fieldInput}
+                    value={adminPass}
+                    onChange={(e) => setAdminPass(e.target.value)}
+                    required
+                  />
+                </div>
+                {err && <p className={errText}>{err}</p>}
+                <div className="flex gap-2 mt-1.5">
+                  <button
+                    type="button"
+                    className={btnGhost}
+                    onClick={backToSelect}
+                  >
+                    Volver
+                  </button>
+                  <button
+                    type="submit"
+                    className={`${btnPrimary} flex-1 justify-center`}
+                    disabled={submitting}
+                  >
+                    {submitting ? "Ingresando…" : "Ingresar"}
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
         </div>
       </div>
+      <img src="logoTeo.png" width={100} />
     </div>
   );
 }

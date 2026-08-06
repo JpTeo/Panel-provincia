@@ -1,18 +1,24 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useAuth } from '../context/AuthContext';
-import { setHoursConfig, subscribeHoursConfig, subscribeTickets, updateTicket } from '../lib/tickets';
-import type { CompanyKey, Estado, Ticket } from '../types';
-import { monthKey, monthLabel } from '../lib/date';
-import { HoursGauge } from '../components/HoursGauge';
-import { CompanyTabs } from '../components/CompanyTabs';
-import { MonthSelect } from '../components/MonthSelect';
-import { TicketsTable } from '../components/TicketsTable';
-import { TicketStatusModal } from '../components/TicketStatusModal';
-import { ConfigModal } from '../components/ConfigModal';
-import { Lightbox } from '../components/Lightbox';
-import { Toast } from '../components/Toast';
-import { useToast } from '../hooks/useToast';
-import { btnGhost } from '../components/ui';
+import { useEffect, useMemo, useState } from "react";
+import { useAuth } from "../context/AuthContext";
+import {
+  setHoursConfig,
+  subscribeHoursConfig,
+  subscribeTickets,
+  updateTicket,
+} from "../lib/tickets";
+import { notifyTicketEvent } from "../lib/notify";
+import type { CompanyKey, Estado, Ticket } from "../types";
+import { monthKey, monthLabel } from "../lib/date";
+import { HoursGauge } from "../components/HoursGauge";
+import { CompanyTabs } from "../components/CompanyTabs";
+import { MonthSelect } from "../components/MonthSelect";
+import { TicketsTable } from "../components/TicketsTable";
+import { TicketStatusModal } from "../components/TicketStatusModal";
+import { ConfigModal } from "../components/ConfigModal";
+import { Lightbox } from "../components/Lightbox";
+import { Toast } from "../components/Toast";
+import { useToast } from "../hooks/useToast";
+import { btnGhost } from "../components/ui";
 
 export function AdminPanel() {
   const { logout } = useAuth();
@@ -20,7 +26,7 @@ export function AdminPanel() {
 
   const [rows, setRows] = useState<Ticket[]>([]);
   const [budget, setBudget] = useState(10);
-  const [activeWeb, setActiveWeb] = useState<CompanyKey | 'Todas'>('Todas');
+  const [activeWeb, setActiveWeb] = useState<CompanyKey | "Todas">("Todas");
   const [activeMonth, setActiveMonth] = useState(monthKey(new Date()));
   const [editing, setEditing] = useState<Ticket | null>(null);
   const [configOpen, setConfigOpen] = useState(false);
@@ -29,7 +35,7 @@ export function AdminPanel() {
   useEffect(() => {
     return subscribeTickets(setRows, (err) => {
       console.error(err);
-      showToast('No se pudieron cargar los registros.');
+      showToast("No se pudieron cargar los registros.");
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -39,8 +45,8 @@ export function AdminPanel() {
       (c) => setBudget(c.budget),
       (err) => {
         console.error(err);
-        showToast('No se pudo cargar la configuración.');
-      },
+        showToast("No se pudo cargar la configuración.");
+      }
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -48,32 +54,42 @@ export function AdminPanel() {
   const months = useMemo(() => {
     const keys = new Set([monthKey(new Date())]);
     rows.forEach((r) => {
-      if (r.fecha) keys.add(monthKey(new Date(r.fecha + 'T00:00:00')));
+      if (r.fecha) keys.add(monthKey(new Date(r.fecha + "T00:00:00")));
     });
     return [...keys].sort().reverse();
   }, [rows]);
 
   const monthRows = useMemo(
-    () => rows.filter((r) => r.fecha && monthKey(new Date(r.fecha + 'T00:00:00')) === activeMonth),
-    [rows, activeMonth],
+    () =>
+      rows.filter(
+        (r) =>
+          r.fecha && monthKey(new Date(r.fecha + "T00:00:00")) === activeMonth
+      ),
+    [rows, activeMonth]
   );
 
   const filteredRows = useMemo(
     () =>
       monthRows
-        .filter((r) => activeWeb === 'Todas' || r.web === activeWeb)
-        .sort((a, b) => a.fecha.localeCompare(b.fecha) || a.createdAt - b.createdAt),
-    [monthRows, activeWeb],
+        .filter((r) => activeWeb === "Todas" || r.web === activeWeb)
+        .sort(
+          (a, b) => a.fecha.localeCompare(b.fecha) || a.createdAt - b.createdAt
+        ),
+    [monthRows, activeWeb]
   );
 
-  async function handleSaveStatus(id: string, patch: { estado: Estado; horas: number | null }) {
+  async function handleSaveStatus(
+    id: string,
+    patch: { estado: Estado; horas: number | null }
+  ) {
     await updateTicket(id, patch);
-    showToast('Actualizado.');
+    void notifyTicketEvent(id, "status_changed");
+    showToast("Actualizado.");
   }
 
   async function handleSaveConfig(newBudget: number) {
     await setHoursConfig({ budget: newBudget });
-    showToast('Configuración guardada.');
+    showToast("Configuración guardada.");
   }
 
   return (
@@ -81,13 +97,14 @@ export function AdminPanel() {
       <header className="flex justify-between items-end gap-5 mb-[22px] flex-wrap">
         <div>
           <p className="font-mono text-[11px] tracking-[.08em] uppercase text-primary font-semibold mb-1.5">
-            Grupo Provincia · Panel interno de mantenimiento
+            Provincia Servicios Financieros · Panel interno de mantenimiento
           </p>
           <h1 className="font-manrope font-extrabold text-2xl m-0 text-ink tracking-tight">
             Fondos · Bursátil · Servicios Financieros · Fideicomisos
           </h1>
           <p className="text-ink-soft text-[13.5px] mt-1">
-            Seguimiento de correcciones reportadas: asignación de estado y horas.
+            Seguimiento de correcciones reportadas: asignación de estado y
+            horas.
           </p>
         </div>
         <div className="flex gap-2">
@@ -100,24 +117,42 @@ export function AdminPanel() {
         </div>
       </header>
 
-      <HoursGauge monthLabel={monthLabel(activeMonth)} monthRows={monthRows} budget={budget} />
+      <HoursGauge
+        monthLabel={monthLabel(activeMonth)}
+        monthRows={monthRows}
+        budget={budget}
+      />
 
       <div className="flex justify-between items-center gap-3.5 mb-3.5 flex-wrap">
         <CompanyTabs active={activeWeb} onChange={setActiveWeb} />
-        <MonthSelect months={months} active={activeMonth} onChange={setActiveMonth} />
+        <MonthSelect
+          months={months}
+          active={activeMonth}
+          onChange={setActiveMonth}
+        />
       </div>
 
       <TicketsTable
         rows={filteredRows}
         emptyTitle="No hay correcciones cargadas"
-        emptyHint="Probá otro mes o empresa. Las correcciones las carga el equipo de Grupo Provincia."
+        emptyHint="Probá otro mes o empresa. Las correcciones las carga el equipo de Provincia Servicios Financieros."
         editLabel="Actualizar estado / horas"
         onEdit={setEditing}
         onImageClick={setLightboxSrc}
       />
 
-      <TicketStatusModal ticket={editing} onClose={() => setEditing(null)} onSave={handleSaveStatus} />
-      {configOpen && <ConfigModal budget={budget} onClose={() => setConfigOpen(false)} onSave={handleSaveConfig} />}
+      <TicketStatusModal
+        ticket={editing}
+        onClose={() => setEditing(null)}
+        onSave={handleSaveStatus}
+      />
+      {configOpen && (
+        <ConfigModal
+          budget={budget}
+          onClose={() => setConfigOpen(false)}
+          onSave={handleSaveConfig}
+        />
+      )}
       <Lightbox src={lightboxSrc} onClose={() => setLightboxSrc(null)} />
       <Toast message={toastMessage} />
     </div>
