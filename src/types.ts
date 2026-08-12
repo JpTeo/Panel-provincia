@@ -1,10 +1,10 @@
-export type CompanyKey = 'Fondos' | 'Bursátil' | 'Servicios Financieros' | 'Fideicomisos';
+export type CompanyKey = "Fondos" | "Bursátil" | "Financieros" | "Fideicomisos";
 
-export type Estado = 'Pendiente' | 'En proceso' | 'Hecho';
+export type Estado = "Pendiente" | "En proceso" | "Hecho";
 
 export interface TicketAuthor {
   uid: string;
-  role: 'admin' | 'cliente';
+  role: "admin" | "cliente";
   email: string;
   company?: CompanyKey; // solo si role === 'cliente'
 }
@@ -23,7 +23,10 @@ export interface Ticket {
   createdBy: TicketAuthor;
 }
 
-export type NewTicket = Omit<Ticket, 'id' | 'createdAt' | 'estado' | 'horas' | 'createdBy'>;
+export type NewTicket = Omit<
+  Ticket,
+  "id" | "createdAt" | "estado" | "horas" | "createdBy"
+>;
 
 export interface HoursConfig {
   budget: number;
@@ -35,15 +38,15 @@ export interface CompanyUser {
   email: string;
   role: { id: number; name: string };
   // Solo lo usan los usuarios del backend compartido Bursátil/Fondos.
-  panelAccess?: 'bursatil' | 'fondos' | 'both';
+  panelAccess?: "bursatil" | "fondos" | "both";
 }
 
 export interface AdminSession {
-  role: 'admin';
+  role: "admin";
 }
 
 export interface ClientSession {
-  role: 'cliente';
+  role: "cliente";
   company: CompanyKey;
 }
 
