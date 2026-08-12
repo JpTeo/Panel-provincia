@@ -1,4 +1,8 @@
-export type CompanyKey = "Fondos" | "Bursátil" | "Financieros" | "Fideicomisos";
+export type CompanyKey =
+  | "Fondos"
+  | "Bursátil"
+  | "Servicios Financieros"
+  | "Fideicomisos";
 
 export type Estado = "Pendiente" | "En proceso" | "Hecho";
 

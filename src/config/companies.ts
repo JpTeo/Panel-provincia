@@ -38,7 +38,7 @@ export const COMPANIES: CompanyConfig[] = [
     backofficeUrl: import.meta.env.VITE_BACKOFFICE_URL_BURSATIL ?? "",
   },
   {
-    key: "Financieros",
+    key: "Servicios Financieros",
     label: "Provincia Servicios Financieros",
     slug: "servicios",
     apiUrl: import.meta.env.VITE_API_URL_SERVICIOS ?? "",
@@ -82,7 +82,7 @@ export const COMPANY_STYLES: Record<
     softBg: "bg-bursatil-soft",
     dot: "bg-bursatil",
   },
-  Financieros: {
+  "Servicios Financieros": {
     bg: "bg-servicios",
     text: "text-servicios",
     softBg: "bg-servicios-soft",

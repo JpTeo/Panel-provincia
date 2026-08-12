@@ -1,17 +1,21 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { getAuth } from "firebase-admin/auth";
-import { firebaseApp } from "./_lib/firebase-admin";
+import { firebaseApp } from "./_lib/firebase-admin.js";
 
 // Valida el JWT de Strapi de una empresa y lo cambia por un custom token de Firebase.
 // Vive acá (no en el frontend) porque mintear un custom token necesita el Admin SDK
 // (service account), que nunca puede estar en el navegador — ver plan del 2026-08-05.
 
-type CompanyKey = "Fondos" | "Bursátil" | "Financieros" | "Fideicomisos";
+type CompanyKey =
+  | "Fondos"
+  | "Bursátil"
+  | "Servicios Financieros"
+  | "Fideicomisos";
 
 const COMPANY_API_URLS: Record<CompanyKey, string | undefined> = {
   Fondos: process.env.API_URL_FONDOS,
   Bursátil: process.env.API_URL_BURSATIL,
-  Financieros: process.env.API_URL_SERVICIOS,
+  "Servicios Financieros": process.env.API_URL_SERVICIOS,
   Fideicomisos: process.env.API_URL_FIDEICOMISOS,
 };
 

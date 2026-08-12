@@ -1,8 +1,8 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
-import { firebaseApp } from "./_lib/firebase-admin";
-import { sendMail } from "./_lib/mailer";
+import { firebaseApp } from "./_lib/firebase-admin.js";
+import { sendMail } from "./_lib/mailer.js";
 
 // Manda el mail de aviso después de crear un ticket o de que el admin le cambie el
 // estado/horas. Vive en /api porque necesita el Admin SDK (para traer el ticket real de
