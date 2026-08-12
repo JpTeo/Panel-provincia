@@ -169,9 +169,6 @@ export function Login() {
             <h1 className="font-manrope font-extrabold text-2xl m-0 text-ink tracking-tight">
               Mantenimiento
             </h1>
-            <p className="text-ink-soft text-sm mt-1">
-              Ingresá para reportar o seguir correcciones.
-            </p>
           </div>
 
           <div className="bg-surface border border-line rounded-[10px] shadow-card p-6">
@@ -345,7 +342,15 @@ export function Login() {
           </div>
         </div>
       </div>
-      <img src="logoTeo.png" width={100} />
+      <a
+        href="https://teo.coop.ar/"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Teo Coop"
+        className="underline"
+      >
+        <img src="logoTeo.png" width={100} />
+      </a>
     </div>
   );
 }

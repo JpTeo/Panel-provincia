@@ -17,6 +17,7 @@ import { Lightbox } from "../components/Lightbox";
 import { Toast } from "../components/Toast";
 import { useToast } from "../hooks/useToast";
 import { btnGhost, btnPrimary } from "../components/ui";
+import Footer from "../components/Footer";
 
 export function ClientPanel() {
   const { session, logout } = useAuth();
@@ -102,64 +103,67 @@ export function ClientPanel() {
   if (!company) return null;
 
   return (
-    <div className="max-w-[1180px] mx-auto px-5 pt-7 pb-20">
-      <header className="flex justify-between items-end gap-5 mb-[22px] flex-wrap">
-        <div>
-          <p className="font-mono text-[11px] tracking-[.08em] uppercase text-primary font-semibold mb-1.5">
-            Provincia Servicios Financieros · Mantenimiento evolutivo
-          </p>
-          <h1 className="font-manrope font-extrabold text-2xl m-0 text-ink tracking-tight">
-            {company}
-          </h1>
-          <p className="text-ink-soft text-[13.5px] mt-1">
-            Registro de correcciones y horas del bolsón mensual.
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <button className={btnPrimary} onClick={openNew}>
-            + Nueva corrección
-          </button>
-          <button className={btnGhost} onClick={logout}>
-            Salir
-          </button>
-        </div>
-      </header>
+    <div className="min-h-screen flex flex-col justify-between">
+      <div className="w-[1180px] mx-auto px-5 pt-7 pb-20 ">
+        <header className="flex justify-between items-end gap-5 mb-[22px] flex-wrap">
+          <div>
+            <p className="font-mono text-[11px] tracking-[.08em] uppercase text-primary font-semibold mb-1.5">
+              Provincia Servicios Financieros · Mantenimiento evolutivo
+            </p>
+            <h1 className="font-manrope font-extrabold text-2xl m-0 text-ink tracking-tight">
+              {company}
+            </h1>
+            <p className="text-ink-soft text-[13.5px] mt-1">
+              Registro de correcciones y horas del bolsón mensual.
+            </p>
+          </div>
+          <div className="flex gap-2">
+            <button className={btnPrimary} onClick={openNew}>
+              + Nueva corrección
+            </button>
+            <button className={btnGhost} onClick={logout}>
+              Salir
+            </button>
+          </div>
+        </header>
 
-      <HoursGauge
-        monthLabel={monthLabel(activeMonth)}
-        monthRows={monthRows}
-        budget={budget}
-      />
-
-      <div className="flex justify-end items-center gap-3.5 mb-3.5 flex-wrap">
-        <MonthSelect
-          months={months}
-          active={activeMonth}
-          onChange={setActiveMonth}
+        <HoursGauge
+          monthLabel={monthLabel(activeMonth)}
+          monthRows={monthRows}
+          budget={budget}
         />
+
+        <div className="flex justify-end items-center gap-3.5 mb-3.5 flex-wrap">
+          <MonthSelect
+            months={months}
+            active={activeMonth}
+            onChange={setActiveMonth}
+          />
+        </div>
+
+        <TicketsTable
+          rows={sortedRows}
+          emptyTitle="No hay correcciones cargadas"
+          emptyHint='Probá otro mes, o agregá la primera con "+ Nueva corrección".'
+          editLabel="Editar"
+          onEdit={openEdit}
+          onImageClick={setLightboxSrc}
+          canEdit={(r) => r.web === company}
+        />
+
+        {modalOpen && (
+          <TicketFormModal
+            ticket={editing}
+            defaultCompany={company}
+            onClose={() => setModalOpen(false)}
+            onSave={handleSave}
+            onDelete={handleDelete}
+          />
+        )}
+        <Lightbox src={lightboxSrc} onClose={() => setLightboxSrc(null)} />
+        <Toast message={toastMessage} />
       </div>
-
-      <TicketsTable
-        rows={sortedRows}
-        emptyTitle="No hay correcciones cargadas"
-        emptyHint='Probá otro mes, o agregá la primera con "+ Nueva corrección".'
-        editLabel="Editar"
-        onEdit={openEdit}
-        onImageClick={setLightboxSrc}
-        canEdit={(r) => r.web === company}
-      />
-
-      {modalOpen && (
-        <TicketFormModal
-          ticket={editing}
-          defaultCompany={company}
-          onClose={() => setModalOpen(false)}
-          onSave={handleSave}
-          onDelete={handleDelete}
-        />
-      )}
-      <Lightbox src={lightboxSrc} onClose={() => setLightboxSrc(null)} />
-      <Toast message={toastMessage} />
+      <Footer />
     </div>
   );
 }
