@@ -45,6 +45,10 @@ export function Login() {
       setSsoChecking(false);
       return;
     }
+    // Sacamos el token de la URL/historial apenas lo leemos: si queda en la barra de
+    // direcciones puede terminar en el historial del navegador o filtrarse por Referer
+    // si esta página llega a cargar algún recurso de terceros.
+    window.history.replaceState({}, "", "/login");
     loginWithToken(empresaParam, token)
       .then(() => navigate("/cliente", { replace: true }))
       .catch(() => {
