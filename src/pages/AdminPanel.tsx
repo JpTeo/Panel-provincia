@@ -1,14 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import {
+  createTicket,
   setHoursConfig,
   subscribeHoursConfig,
   subscribeTickets,
   updateTicket,
 } from "../lib/tickets";
 import { notifyTicketEvent } from "../lib/notify";
-import type { CompanyKey, Estado, Ticket } from "../types";
-import { monthKey, monthLabel } from "../lib/date";
+import type { CompanyKey, Estado, NewTicket, Ticket } from "../types";
+import { monthKey } from "../lib/date";
 import { HoursGauge } from "../components/HoursGauge";
 import { CompanyTabs } from "../components/CompanyTabs";
 import { MonthSelect } from "../components/MonthSelect";
@@ -18,7 +19,9 @@ import { ConfigModal } from "../components/ConfigModal";
 import { Lightbox } from "../components/Lightbox";
 import { Toast } from "../components/Toast";
 import { useToast } from "../hooks/useToast";
-import { btnGhost } from "../components/ui";
+import { btnGhost, btnPrimary } from "../components/ui";
+import { TicketFormModal } from "../components/TicketFormModal";
+import { COMPANY_KEYS } from "../config/companies";
 
 export function AdminPanel() {
   const { logout } = useAuth();
@@ -30,6 +33,7 @@ export function AdminPanel() {
   const [activeMonth, setActiveMonth] = useState(monthKey(new Date()));
   const [editing, setEditing] = useState<Ticket | null>(null);
   const [configOpen, setConfigOpen] = useState(false);
+  const [newOpen, setNewOpen] = useState(false);
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
 
   useEffect(() => {
@@ -87,6 +91,11 @@ export function AdminPanel() {
     showToast("Actualizado.");
   }
 
+  async function handleCreate(data: NewTicket) {
+    await createTicket(data);
+    showToast("Guardado.");
+  }
+
   async function handleSaveConfig(newBudget: number) {
     await setHoursConfig({ budget: newBudget });
     showToast("Configuración guardada.");
@@ -108,6 +117,9 @@ export function AdminPanel() {
           </p>
         </div>
         <div className="flex gap-2">
+          <button className={btnPrimary} onClick={() => setNewOpen(true)}>
+            + Nueva corrección
+          </button>
           <button className={btnGhost} onClick={() => setConfigOpen(true)}>
             ⚙ Configurar
           </button>
@@ -118,7 +130,8 @@ export function AdminPanel() {
       </header>
 
       <HoursGauge
-        monthLabel={monthLabel(activeMonth)}
+        month={activeMonth}
+          allRows={rows}
         monthRows={monthRows}
         budget={budget}
       />
@@ -135,7 +148,7 @@ export function AdminPanel() {
       <TicketsTable
         rows={filteredRows}
         emptyTitle="No hay correcciones cargadas"
-        emptyHint="Probá otro mes o empresa. Las correcciones las carga el equipo de Provincia Servicios Financieros."
+        emptyHint='Probá otro mes o empresa, o cargá una con "+ Nueva corrección".'
         editLabel="Actualizar estado / horas"
         onEdit={setEditing}
         onImageClick={setLightboxSrc}
@@ -146,6 +159,15 @@ export function AdminPanel() {
         onClose={() => setEditing(null)}
         onSave={handleSaveStatus}
       />
+      {newOpen && (
+        <TicketFormModal
+          ticket={null}
+          defaultCompany={activeWeb === "Todas" ? COMPANY_KEYS[0] : activeWeb}
+          companySelectable
+          onClose={() => setNewOpen(false)}
+          onSave={(data) => handleCreate(data)}
+        />
+      )}
       {configOpen && (
         <ConfigModal
           budget={budget}

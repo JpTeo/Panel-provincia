@@ -3,20 +3,24 @@ import type { CompanyKey, NewTicket, Ticket } from '../types';
 import { Modal } from './Modal';
 import { btnGhost, btnIcon, btnPrimary, errText, fieldHint, fieldInput, fieldLabel } from './ui';
 import { resizeImage } from '../lib/image';
+import { COMPANY_KEYS } from '../config/companies';
 
 interface Props {
   ticket: Ticket | null; // null = alta
   defaultCompany: CompanyKey;
   onClose: () => void;
   onSave: (data: NewTicket, editingId: string | null) => Promise<void>;
-  onDelete: (id: string) => Promise<void>;
+  onDelete?: (id: string) => Promise<void>;
+  /** Si es true, la empresa se elige en el formulario (uso del admin / Teo Coop). */
+  companySelectable?: boolean;
 }
 
-export function TicketFormModal({ ticket, defaultCompany, onClose, onSave, onDelete }: Props) {
+export function TicketFormModal({ ticket, defaultCompany, onClose, onSave, onDelete, companySelectable = false }: Props) {
   const [fecha, setFecha] = useState('');
-  // La empresa la fija el login del cliente, nunca se elige a mano: las reglas de Firestore
-  // exigen que `web` coincida con `request.auth.token.company` al crear.
-  const web = ticket ? ticket.web : defaultCompany;
+  // Para clientes la empresa la fija el login, nunca se elige a mano: las reglas de Firestore
+  // exigen que `web` coincida con `request.auth.token.company` al crear. El admin sí puede elegirla.
+  const [selectedWeb, setSelectedWeb] = useState<CompanyKey>(defaultCompany);
+  const web = ticket ? ticket.web : companySelectable ? selectedWeb : defaultCompany;
   const [seccion, setSeccion] = useState('');
   const [correccion, setCorreccion] = useState('');
   const [comentarios, setComentarios] = useState('');
@@ -63,7 +67,7 @@ export function TicketFormModal({ ticket, defaultCompany, onClose, onSave, onDel
   }
 
   async function handleDelete() {
-    if (!ticket) return;
+    if (!ticket || !onDelete) return;
     if (!confirm('¿Eliminar esta corrección?')) return;
     setSaving(true);
     try {
@@ -81,7 +85,7 @@ export function TicketFormModal({ ticket, defaultCompany, onClose, onSave, onDel
       onClose={onClose}
       footer={
         <>
-          {ticket && (
+          {ticket && onDelete && (
             <button className={`${btnGhost} text-danger`} onClick={handleDelete} disabled={saving}>
               Eliminar
             </button>
@@ -104,7 +108,17 @@ export function TicketFormModal({ ticket, defaultCompany, onClose, onSave, onDel
         </div>
         <div>
           <label className={fieldLabel}>Web</label>
-          <input type="text" className={`${fieldInput} bg-line/40 text-ink-soft`} value={web} disabled readOnly />
+          {companySelectable && !ticket ? (
+            <select className={fieldInput} value={selectedWeb} onChange={(e) => setSelectedWeb(e.target.value as CompanyKey)}>
+              {COMPANY_KEYS.map((k) => (
+                <option key={k} value={k}>
+                  {k}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <input type="text" className={`${fieldInput} bg-line/40 text-ink-soft`} value={web} disabled readOnly />
+          )}
         </div>
       </div>
       <div>

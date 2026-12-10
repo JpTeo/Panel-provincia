@@ -8,7 +8,7 @@ import {
   updateTicket,
 } from "../lib/tickets";
 import type { NewTicket, Ticket } from "../types";
-import { monthKey, monthLabel } from "../lib/date";
+import { monthKey } from "../lib/date";
 import { HoursGauge } from "../components/HoursGauge";
 import { MonthSelect } from "../components/MonthSelect";
 import { TicketsTable } from "../components/TicketsTable";
@@ -128,7 +128,8 @@ export function ClientPanel() {
         </header>
 
         <HoursGauge
-          monthLabel={monthLabel(activeMonth)}
+          month={activeMonth}
+          allRows={rows}
           monthRows={monthRows}
           budget={budget}
         />
